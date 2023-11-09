@@ -39,13 +39,13 @@ typedef struct
 }UART_DMA_QueueStruct;
 ```
 
-***huart** is the pointer to the uart instance.
+***huart** is the pointer to the uart instance.\
 In **rx** structure
-+ **queue** is an array of the structure --UART_DMA_Data.--
-+ ***msgToParse** is a pointer to the --queue-- which is assigned when there is a new message when you call --UART_DMA_MsgRdy().--
-+ **ptr** is the ring buffer pointer to --queue--
-+ **queueSize** is optional but is asssigned the queue size so you don't have to remember the #define name of --UART_DMA_QUEUE_SIZE--, or what ever define name you may use.
-+ **HAL_Status** is the status when --HAL_UARTEx_ReceiveToIdle_DMA-- is called. This is check in main while loop. If not HAL_OK, will attempt to call --HAL_UARTEx_ReceiveToIdle_DMA-- again.
++ **queue** is an array of the structure **UART_DMA_Data.**
++ ***msgToParse** is a pointer to the **queue** which is assigned when there is a new message when you call **UART_DMA_MsgRdy().**
++ **ptr** is the ring buffer pointer to **queue**. RingBuffer.c/h is the reference files.
++ **queueSize** is optional but is asssigned the queue size so you don't have to remember the #define name of **UART_DMA_QUEUE_SIZE**, or what ever define name you may use.
++ **HAL_Status** is the status when **HAL_UARTEx_ReceiveToIdle_DMA** is called. This is check in main while loop. If not HAL_OK, will attempt to call **HAL_UARTEx_ReceiveToIdle_DMA** again.
 
 In **tx** structure
 + pretty much the same as rx structure with same variable names. 
@@ -61,7 +61,7 @@ UART_DMA_QueueStruct uart2 =
 };
 ```
 
-document still being written....
+# This Wiki document still being written....
 
 
 ## Sample output from ST development board
