@@ -89,9 +89,6 @@ Because we don't know what the length of a packet will be, two things can happen
 * If the packet is less than **UART_DMA_CHAR_SIZE** we'll get the half complete callback do to an IDLE state.
 
 In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. 
-* The DMA will have saved the data to the appropriate queue so you don't have to try and copy the array to another array.
-* Instead we just increment the queue pointer and enable Rx Interrupt again for that UART instance. This will then point the DMA to the next queue to save the next packet to.
-* Our first queue still holds the packet we received while any new packets will be saved to the next queue.
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
@@ -117,6 +114,20 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 
+* The DMA will have saved the data to the appropriate queue so you don't have to try and copy the array to another array.
+* Instead we just increment the queue pointer and enable Rx Interrupt again for that UART instance. This will then point the DMA to the next queue to save the next packet to.
+* Our first queue still holds the packet we received while any new packets will be saved to the next queue.
+
+## How the Half Complete or IDLE callback works.
+Let's assume we know we'll never get a packet greater than 8 bytes. 
+* Below you can see that if we set the **HAL_UARTEx_ReceiveToIdle_DMA** to receive 16 bytes, we will get a half callback when 8 bytes are received, like with the string \"SOFTWARE\".
+* If any other packets that are received are less than 8 bytes, then we'll get an IDLE callback. The callback will pass the **Size** of bytes that is in the buffer that was received prior to getting an interrupt.
+* By doing this approach, you can ignore the Full Complete callback as that flag won't trigger.
+* Even though you passed 16 bytes as an argument to the DMA, if you declared your buffer as 8 bytes, the DMA will only save 8 bytes or less to the buffer.
+* By calling **HAL_UARTEx_ReceiveToIdle_DMA** again, we reset the DMA to start counting the incoming bytes at 1.\
+![DMA callback](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/f1a7d0a5-841c-4c42-a206-abec13f467c6)
+
+
 In our PollingRoutine() we call **UART_Parse_2**. When **UART_DMA_MsgRdy** is called, it checks to see if there is a new packets and uses msgToParse to point the correct queue index. **UART_DMA_MsgRdy** does the hard work of pointing to the newest packet. That way you don't have to figure out the indexing yourself. If it returns true, then **msg->rx.msgToParse->data** is the data array holding the packet of data. You can use **msg->rx.msgToParse->size** to find the size of the packet. In the below function I'm just verifying there is a new packet and just sending a message to UART2.  
 
 ```
@@ -129,6 +140,9 @@ void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
 	}
 }
 ```
+
+
+
 
 # This Wiki document is still under construction...
 
