@@ -10,8 +10,8 @@ STM32CubeIDE 1.13.x
 In UART_DMA_Handler.h is the UART data struture(s).
 
 ``` C
-#define UART_DMA_CHAR_SIZE 192
-#define UART_DMA_QUEUE_SIZE 4
+#define UART_DMA_CHAR_SIZE 128 // we can receive up to 128 bytes for each queue. This value can be adjusted for your application.
+#define UART_DMA_QUEUE_SIZE 4 // we can hold up to 4 packets in a queue array. This value can be increased if needed.
 
 typedef struct
 {
@@ -44,14 +44,15 @@ In **rx** structure
 + **queue** is an array of the structure **UART_DMA_Data.**
 + ***msgToParse** is a pointer to the **queue** which is assigned when there is a new message when you call **UART_DMA_MsgRdy().**
 + **ptr** is the ring buffer pointer to **queue**. RingBuffer.c/h is the reference files.
-+ **queueSize** is optional but is asssigned the queue size so you don't have to remember the #define name of **UART_DMA_QUEUE_SIZE**, or what ever define name you may use.
++ **queueSize** is optional but is asssigned the queue size so you don't have to remember the #define name of **UART_DMA_QUEUE_SIZE**, or what ever define name you may use. The queueSize can be increased if needed.
 + **HAL_Status** is the status when **HAL_UARTEx_ReceiveToIdle_DMA** is called. This is check in main while loop. If not HAL_OK, will attempt to call **HAL_UARTEx_ReceiveToIdle_DMA** again.
 
 In **tx** structure
 + pretty much the same as rx structure with same variable names. 
 
 
-This is an example to declare a data structure instance 
+# Declare a new data variable
+This is an example on how to declare a data structure instance. We'll name it **uart2** and we'll assign **huart2** to it's instance.  
 ```
 UART_DMA_QueueStruct uart2 =
 {
@@ -61,10 +62,57 @@ UART_DMA_QueueStruct uart2 =
 };
 ```
 
+So the tree view of the data structure will look like this. The images shows uart1 but it's the same as if it were uart2.
+
+![rxdata](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/48155b1b-69d5-4684-83f8-320e65e989f5)
 
 
+When we look at 1 of the rx queue's, we can see we have a data buffer that can hold up to 16 bytes define by **UART_DMA_CHAR_SIZE**
 
-# This Wiki document still being written....
+![rxqueue](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/6d6601a5-9b92-4c18-b221-fe1051fdc07f)
+
+## Enabling Receive to Idle DMA
+When we call UART_DMA_EnableRxInterrupt, we point to the rx queue we want the first packet to be saved to by the DMA.
+* msg->rx.ptr.index_IN currently is 0, so first queue is index 0 or queue[0]
+* We pass UART_DMA_CHAR_SIZE which is defined as 128, which is the biggest known packet you'll ever receive. We need to pass that argument as twice the size. We do this so that Half Callback is called which I'll explain later.
+* We save the HAL status which will tell us if we successfully enabled the UART Receive interrupt. We'll check this status later in a polling routine.
+```
+void UART_DMA_EnableRxInterrupt(UART_DMA_QueueStruct *msg)
+{
+	msg->rx.HAL_Status = HAL_UARTEx_ReceiveToIdle_DMA(msg->huart, msg->rx.queue[msg->rx.ptr.index_IN].data, UART_DMA_CHAR_SIZE * 2);
+}
+```
+
+# When receiving data
+Because we don't know what the string length of a packet will be, two things can happen to get an interrupt. 
+* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for. 
+```
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+	if(huart == uart1.huart)
+	{
+		uart1.rx.queue[uart1.rx.ptr.index_IN].size = Size;
+		RingBuff_Ptr_Input(&uart1.rx.ptr, UART_DMA_QUEUE_SIZE);
+		UART_DMA_EnableRxInterrupt(&uart1);
+	}
+	else if(huart == uart2.huart)
+	{
+		uart2.rx.queue[uart2.rx.ptr.index_IN].size = Size;
+		RingBuff_Ptr_Input(&uart2.rx.ptr, UART_DMA_QUEUE_SIZE);
+		UART_DMA_EnableRxInterrupt(&uart2);
+	}
+	else if(huart == uart3.huart)
+	{
+		uart3.rx.queue[uart3.rx.ptr.index_IN].size = Size;
+		RingBuff_Ptr_Input(&uart3.rx.ptr, UART_DMA_QUEUE_SIZE);
+		UART_DMA_EnableRxInterrupt(&uart3);
+	}
+
+}
+```
+
+
+# This Wiki document is still under construction...
 
 
 ## Sample output from ST development board
