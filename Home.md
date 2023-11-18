@@ -127,8 +127,10 @@ Let's assume we know we'll never get a packet greater than 8 bytes.
 * By calling **HAL_UARTEx_ReceiveToIdle_DMA** again, we reset the DMA to start counting the incoming bytes at 1.\
 ![DMA callback](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/f1a7d0a5-841c-4c42-a206-abec13f467c6)
 
-
-In our PollingRoutine() we call **UART_Parse_2**. When **UART_DMA_MsgRdy** is called, it checks to see if there is a new packets and uses msgToParse to point the correct queue index. **UART_DMA_MsgRdy** does the hard work of pointing to the newest packet. That way you don't have to figure out the indexing yourself. If it returns true, then **msg->rx.msgToParse->data** is the data array holding the packet of data. You can use **msg->rx.msgToParse->size** to find the size of the packet. In the below function I'm just verifying there is a new packet and just sending a message to UART2.  
+## How to check if there are pending packets in the queue
+In our PollingRoutine() we call **UART_Parse_2**.
+* When **UART_DMA_MsgRdy** is called, it checks to see if there are new packets and uses msgToParse to point the correct queue index. **UART_DMA_MsgRdy** does the hard work of pointing to the newest packet. That way you don't have to figure out the indexing yourself. If it returns true, then **msg->rx.msgToParse->data** is the data array holding the packet of data. You can use **msg->rx.msgToParse->size** to find the size of the packet. 
+* In the below function I'm just verifying there is a new packet and just sending a message to UART2 as a reply. I then pass the packet I just received to UART1. Then UART1 will receive the same packet just like it did for UART2.  
 
 ```
 void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
