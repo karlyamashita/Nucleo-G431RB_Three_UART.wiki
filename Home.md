@@ -84,8 +84,14 @@ void UART_DMA_EnableRxInterrupt(UART_DMA_QueueStruct *msg)
 ```
 
 # When receiving data
-Because we don't know what the string length of a packet will be, two things can happen to get an interrupt. 
-* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for. 
+Because we don't know what the length of a packet will be, two things can happen to get an interrupt. 
+* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE * 2** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for, x2. We are not going to get the complete callback and that isn't needed for this project. 
+* If the packet is less than **UART_DMA_CHAR_SIZE** we'll get the half complete callback do to an IDLE state.
+
+In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. 
+* The DMA will have saved the data to the appropriate queue so you don't have to try and copy the array to another array.
+* Instead we just increment the queue pointer and enable Rx Interrupt again for that UART instance. This will then point the DMA to the next queue to save the next packet to.
+* Our first queue still holds the packet we received while any new packets will be saved to the next queue.
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
@@ -111,6 +117,18 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 
+In our PollingRoutine() we call **UART_Parse_2**. When **UART_DMA_MsgRdy** is called, it checks to see if there is a new packets and uses msgToParse to point the correct queue index. **UART_DMA_MsgRdy** does the hard work of pointing to the newest packet. That way you don't have to figure out the indexing yourself. If it returns true, then **msg->rx.msgToParse->data** is the data array holding the packet of data. You can use **msg->rx.msgToParse->size** to find the size of the packet. In the below function I'm just verifying there is a new packet and just sending a message to UART2.  
+
+```
+void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
+{
+	if(UART_DMA_MsgRdy(msg))
+	{
+		NotifyUserDMA(&uart2, "UART2_RX Received from Docklight > PARSE > Out to UART1_TX >  Wired to UART3_RX", true);
+		NotifyUserDMA(&uart1, (char*)msg->rx.msgToParse->data, false);
+	}
+}
+```
 
 # This Wiki document is still under construction...
 
