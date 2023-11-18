@@ -11,7 +11,7 @@ In UART_DMA_Handler.h is the UART data struture(s).
 
 ``` C
 #define UART_DMA_CHAR_SIZE 192
-#define UART_DMA_QUEUE_SIZE 16
+#define UART_DMA_QUEUE_SIZE 4
 
 typedef struct
 {
@@ -60,6 +60,9 @@ UART_DMA_QueueStruct uart2 =
 	.tx.queueSize = UART_DMA_QUEUE_SIZE
 };
 ```
+
+
+
 
 # This Wiki document still being written....
 
