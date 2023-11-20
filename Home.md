@@ -138,7 +138,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 ***
 
 ## How the Half Complete or IDLE callback works.
-Let's assume we know we'll never get a packet greater than 8 bytes. 
+Let's assume we know we'll never get a packet greater than 8 bytes. (8 bytes for easy illustration, but your project could be 100's of bytes)
 * Below you can see that if we set the **HAL_UARTEx_ReceiveToIdle_DMA** to receive 16 bytes, we will get a half callback when 8 bytes are received, like with the string \"SOFTWARE\".
 * If any other packets that are received are less than 8 bytes, then we'll get an IDLE callback. Half Complete callback never interrupts with less than 8 bytes received. The callback will pass the **Size** of bytes that is in the buffer that was received prior to getting an interrupt.
 * By doing this approach, you can ignore the Full Complete callback as that flag won't trigger.
