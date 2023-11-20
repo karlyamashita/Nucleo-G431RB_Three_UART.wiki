@@ -169,7 +169,7 @@ void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
 ***
 
 ## Check if Rx Interrupt is still enabled
-Remember earlier when we called **HAL_UARTEx_ReceiveToIdle_DMA**, we save the HAL status in **msg->rx.HAL_Status**? We check this status in a polling routine. We call **UART_DMA_CheckRxInterruptErrorFlag** which will check the HAL status, reset it, and try to enable the interrupt again by calling **UART_DMA_EnableRxInterrupt**
+Remember earlier when we called **HAL_UARTEx_ReceiveToIdle_DMA**, we save the HAL status in **msg->rx.HAL_Status**? We check this status in a polling routine. We call **UART_DMA_CheckRxInterruptErrorFlag** which will check the HAL status, reset it, and try to enable the interrupt again by calling **UART_DMA_EnableRxInterrupt**. If it returns HAL_BUSY then the HAL driver isn't set to receive an interrupt. So we keep repeating until the status is HAL_OK. This doesn't happen often, but the HAL driver can return HAL_BUSY, more so when using **HAL_UART_Receive_IT**. If you don't try recover from that, then you'll never get another Rx interrupt ever again. 
 ```
 void UART_DMA_CheckRxInterruptErrorFlag(UART_DMA_QueueStruct *msg)
 {
