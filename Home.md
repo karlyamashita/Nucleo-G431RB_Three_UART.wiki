@@ -130,7 +130,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 ```
 
 * The DMA will have saved the data to the appropriate queue so you don't have to copy the incoming buffer array to another array.
-* Instead we just increment the queue pointer and enable Rx Interrupt again for that UART instance. This will then point the DMA to the next queue to save the next packet to.
+* Instead we call **RingBuff_Ptr_Input** to increment the queue pointer, then enable Rx Interrupt again for that UART instance. This will then point the DMA to the next queue to save the next packet to. So if **uart3.rx.ptr.index_IN** was **0**, then the index pointer is now **1** and so on. 
 * Our first queue still holds the packet we received while any new packets will be saved to the next queue.
 * Because we only needed to set the size received, increment the buffer pointer and enable Rx interrupts, we avoid copying from the incoming buffer to another parsing buffer. So we're in and out of the interrupt within nanoseconds.
 * But imagine if you didn't have a ring buffer? What if you have a buffer of 1024 bytes, and when you get an interrupt, you start copying the 1024 bytes to a parsing buffer. During that time you could have another packet of data being received. You'll going to miss some bytes as you're copying data. 
