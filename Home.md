@@ -150,6 +150,6 @@ void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
 
 
 ## Sample output from ST development board
-Here is Docklight sending a Hello World to the VCP or UART2. You can see the order of how the code parses the text and sends it through another UART and so on until it gets back to Docklight.
+Here Docklight us sending **Hello World** to the VCP or UART2. You can see the order of how the code checks UART2 for a new packet and sends it through another UART. So from UART2 to UART1, then UART1 to UART3, and finally UART3 to UART2 which Docklight repeats **Hello World**.
 
 ![](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/323abebe-ab73-4e4a-8b09-46d5bf869af9)
