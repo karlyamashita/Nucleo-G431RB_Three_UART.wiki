@@ -51,7 +51,9 @@ In **tx** structure
 + pretty much the same as rx structure with same variable names. 
 
 
-# Declare a new data variable
+***
+
+## Declare a new data variable
 This is an example on how to declare a data structure instance. We'll name it **uart2** and we'll assign **huart2** to it's instance.  
 ```
 UART_DMA_QueueStruct uart2 =
@@ -62,6 +64,8 @@ UART_DMA_QueueStruct uart2 =
 };
 ```
 
+***
+
 So the tree view of the data structure will look like this. The images shows uart1 but it's the same as if it were uart2.
 
 ![rxdata](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/48155b1b-69d5-4684-83f8-320e65e989f5)
@@ -70,6 +74,8 @@ So the tree view of the data structure will look like this. The images shows uar
 When we look at 1 of the rx queue's, we can see we have a data buffer that can hold up to 16 bytes define by **UART_DMA_CHAR_SIZE**
 
 ![rxqueue](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/6d6601a5-9b92-4c18-b221-fe1051fdc07f)
+
+***
 
 ## Enabling Receive to Idle DMA
 When we call UART_DMA_EnableRxInterrupt, we point to the rx queue we want the first packet to be saved to by the DMA.
@@ -83,10 +89,19 @@ void UART_DMA_EnableRxInterrupt(UART_DMA_QueueStruct *msg)
 }
 ```
 
-# When receiving data
+***
+
+## When receiving data
 Because we don't know what the length of a packet will be, two things can happen to get an interrupt. 
-* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE * 2** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for, x2. We are not going to get the complete callback and that isn't needed for this project. 
-* If the packet is less than **UART_DMA_CHAR_SIZE** we'll get the half complete callback do to an IDLE state.
+* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE * 2** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for, x2. 
+* If the packet is less than **UART_DMA_CHAR_SIZE** we don't get the half complete callback, but instead we get an IDLE callback.
+* By doing either of these, we know for sure we have a complete packet in our queue.\
+ > **However...**
+> * If we passed the argument to receive up to let's say 8 bytes, when we get a packet that is 4 bytes or 6 bytes, we'll get a Half Complete callback for the 4 bytes, which is fine. _Note: These are arbitrary numbers for reference only. Your project could be using 10's if not 100's of bytes, or even 1000's of bytes._
+> * But for the 6 bytes we're going to get the Half Complete callback for the 1st 4 bytes. But now you have to figure out if the 4 bytes is actually 4 bytes or are there more bytes to complete the packet? The **Size** will indicate 4 bytes but is it a 4 byte packet? 
+> * When the next 2 bytes are received it'll idle, so we get an IDLE callback. Now you'll have to check if the 2 bytes are part of the 1st Half Complete callback packet. You'll have to check the Size to determine if you need to append the bytes or are they separate packets? Now you're going to do more unnecessary coding. So doing Half Complete callback with a queue works best.
+
+***
 
 In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. 
 ```
@@ -120,6 +135,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 * Because we only needed to set the size received, increment the buffer pointer and enable Rx interrupts, we avoid copying from the incoming buffer to another parsing buffer. So we're in and out of the interrupt within nanoseconds.
 * But imagine if you didn't have a ring buffer? What if you have a buffer of 1024 bytes, and when you get an interrupt, you start copying the 1024 bytes to a parsing buffer. During that time you could have another packet of data being received. You'll going to miss some bytes as you're copying data. 
 
+***
+
 ## How the Half Complete or IDLE callback works.
 Let's assume we know we'll never get a packet greater than 8 bytes. 
 * Below you can see that if we set the **HAL_UARTEx_ReceiveToIdle_DMA** to receive 16 bytes, we will get a half callback when 8 bytes are received, like with the string \"SOFTWARE\".
@@ -129,6 +146,8 @@ Let's assume we know we'll never get a packet greater than 8 bytes.
 * By calling **HAL_UARTEx_ReceiveToIdle_DMA** again, we reset the DMA to start counting the incoming bytes at 1.
 * **Note:** To make it simple, if you know your maximum packet size is let's say 256 bytes, then set the HAL_UARTEx_ReceiveToIdle_DMA to receive 514 or (256 * 2) + 2 bytes. That way we only get IDLE callback. Half Complete callback won't be called because it's expecting 257 bytes.\
 ![DMA callback](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/f1a7d0a5-841c-4c42-a206-abec13f467c6)
+
+***
 
 ## How to check if there are pending packets in the queue
 In our PollingRoutine() we call **UART_Parse_2**.
@@ -146,6 +165,8 @@ void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
 }
 ```
 
+
+***
 
 
 
