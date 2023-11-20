@@ -168,7 +168,18 @@ void UART_Parse_2(UART_DMA_QueueStruct * msg) // VCP
 
 ***
 
-
+## Check if Rx Interrupt is still enabled
+Remember earlier when we called **HAL_UARTEx_ReceiveToIdle_DMA**, we save the HAL status in **msg->rx.HAL_Status**? We check this status in a polling routine. We call **UART_DMA_CheckRxInterruptErrorFlag** which will check the HAL status, reset it, and try to enable the interrupt again by calling **UART_DMA_EnableRxInterrupt**
+```
+void UART_DMA_CheckRxInterruptErrorFlag(UART_DMA_QueueStruct *msg)
+{
+	if(msg->rx.HAL_Status != HAL_OK)
+	{
+		msg->rx.HAL_Status = HAL_OK;
+		UART_DMA_EnableRxInterrupt(msg);
+	}
+}
+```
 
 # This Wiki document is still under construction...
 
