@@ -78,9 +78,9 @@ When we look at 1 of the rx queue's, we can see we have a data buffer that can h
 ***
 
 ## Enabling Receive to Idle DMA
-When we call UART_DMA_EnableRxInterrupt, we point to the rx queue we want the first packet to be saved to by the DMA.
-* msg->rx.ptr.index_IN currently is 0, so first queue is index 0 or queue[0]
-* We pass UART_DMA_CHAR_SIZE which is defined as 128, which is the biggest known packet you'll ever receive. We need to pass that argument as twice the size. We do this so that Half Callback is called which I'll explain later.
+When we call **UART_DMA_EnableRxInterrupt**, we point to the rx queue we want the first packet to be saved to by the DMA.
+* **msg->rx.ptr.index_IN** currently is 0, so first queue is index 0 or queue[0]
+* We pass **UART_DMA_CHAR_SIZE** which is defined as 128, which is the biggest known packet you'll ever receive. We need to pass that argument as twice the size. We do this so that Half Callback is called which I'll explain later.
 * We save the HAL status which will tell us if we successfully enabled the UART Receive interrupt. We'll check this status later in a polling routine.
 ```
 void UART_DMA_EnableRxInterrupt(UART_DMA_QueueStruct *msg)
