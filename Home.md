@@ -6,6 +6,9 @@
 Nucleo-G431RB\
 STM32CubeIDE 1.13.x
 
+## Jumper wires needed to connect UART1 and UART3 to each other
+![Nucleo-G431RB](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/5ae4dae2-ff43-4905-9725-ae7bec9291c0)
+
 ## The UART Data Structure
 In UART_DMA_Handler.h is the UART data struture(s).
 
