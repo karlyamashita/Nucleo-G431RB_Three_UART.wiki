@@ -9,6 +9,14 @@ STM32CubeIDE 1.13.x
 ## Jumper wires needed to connect UART1 and UART3 to each other
 ![Nucleo-G431RB](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/5ae4dae2-ff43-4905-9725-ae7bec9291c0)
 
+## When starting a new project
+Be sure to enable the NVIC for each UART peripheral\
+![EnableNVIC](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/e7ff61b3-0e46-4e0b-bf36-1f7e07e6982c)\
+
+You need to add DMA channel for Rx and Tx. Leave all else as default.\
+![DMA settings](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/0c558164-3e60-47c1-ae69-a76a714678b8)
+
+
 ## The UART Data Structure
 In UART_DMA_Handler.h is the UART data struture(s).
 
