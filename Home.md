@@ -26,7 +26,7 @@ In UART_DMA_Handler.h is the UART data struture(s).
 
 typedef struct
 {
-	uint8_t data[UART_DMA_CHAR_SIZE];
+	uint8_t data[UART_DMA_DATA_SIZE];
 	uint32_t size;
 }UART_DMA_Data; // this is used in queue structure
 
@@ -39,13 +39,14 @@ typedef struct
 		UART_DMA_Data *msgToParse;
 		RING_BUFF_STRUCT ptr;
 		uint32_t queueSize;
-		HAL_StatusTypeDef HAL_Status;
+		HAL_StatusTypeDef hal_status;
 	}rx;
 	struct
 	{
 		UART_DMA_Data queue[UART_DMA_QUEUE_SIZE];
 		RING_BUFF_STRUCT ptr;
 		uint32_t queueSize;
+		bool txPending;
 	}tx;
 }UART_DMA_QueueStruct;
 ```
