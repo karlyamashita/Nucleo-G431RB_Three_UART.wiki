@@ -1,6 +1,6 @@
 # Nucleo-G431RB_Three_UART
 
-## This project will show how to create a UART data structure with a ring buffer. It demonstrates how to instantiate multiple UART ports using this data structure. The project also shows how to check HAL status and to recover if HAL does return busy. This project takes advantage of ST's HAL_UARTEx_ReceiveToIdle_DMA to receive a variable length packet.
+## This project will show how to create a UART data structure with a ring buffer. It demonstrates how to instantiate multiple UART ports using this data structure. The project also shows how to check HAL status and to recover if HAL does return busy. This project takes advantage of ST's **HAL_UARTEx_ReceiveToIdle_DMA** to receive a variable length packet. The device that you are receiving data from should send with at least a 1 byte idle time in between each packet. This project also shows how to queue tx messages and send packets continuously using **HAL_UART_TxCpltCallback**.
 
 ## Development board and Software: 
 Nucleo-G431RB\
@@ -115,7 +115,7 @@ Because we don't know what the length of a packet will be, two things can happen
 
 ***
 
-In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. 
+In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. Because it only takes a few handful of instructions to save the size, increment the pointer and enable the interrupt, which would be in the couple hundred nano seconds, if that. By the time the next byte is received which could be in the micro seconds, the HAL driver will not miss
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
