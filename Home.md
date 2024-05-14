@@ -260,5 +260,5 @@ In the screenshot we can see Docklight sending **Hello World** to the VCP or UAR
 ![image](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/07033d14-9d85-4cc0-a270-323293406c18)
 
 ## Tutorial concluded. 
-If you found this tutorial helpful please subscribe to my YouTube channel @eebykarl and give me a shout out.
+If you found this tutorial helpful please subscribe to my YouTube channel [eebykarl](https://youtube.com/@eebykarl) and give me a shout out.
 
