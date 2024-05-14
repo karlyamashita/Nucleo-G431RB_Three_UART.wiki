@@ -257,4 +257,8 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 ## Sample output from ST development board
 In the screenshot we can see Docklight sending **Hello World** to the VCP or UART2. You can see the order of how the code checks UART2 for a new packet and sends it through another UART. So from UART2 to UART1, then UART1 to UART3, and finally UART3 to UART2 which Docklight repeats **Hello World**.
 
-![](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/323abebe-ab73-4e4a-8b09-46d5bf869af9)
+![image](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/07033d14-9d85-4cc0-a270-323293406c18)
+
+## Tutorial concluded. 
+If you found this tutorial helpful please subscribe to my YouTube channel @eebykarl and give me a shout out.
+
