@@ -1,6 +1,12 @@
 # Nucleo-G431RB_Three_UART
 
-## This project will show how to create a UART data structure with a ring buffer. It demonstrates how to instantiate multiple UART ports using this data structure. The project also shows how to check HAL status and to recover if HAL does return busy. This project takes advantage of ST's **HAL_UARTEx_ReceiveToIdle_DMA** to receive a variable length packet. The device that you are receiving data from should send with at least a 1 byte idle time in between each packet. This project also shows how to queue tx messages and send packets continuously using **HAL_UART_TxCpltCallback**.
+### This project will show how to create a UART data structure with a ring buffer. 
+* It demonstrates how to instantiate multiple UART ports using a data structure. 
+* The project also shows how to check HAL status and to recover if HAL does return busy. 
+* This project takes advantage of ST's **HAL_UARTEx_ReceiveToIdle_DMA** to receive a variable length packet. 
+* This project also shows how to queue tx messages and send packets continuously using **HAL_UART_TxCpltCallback**. 
+
+Note: The device that you are receiving data from should send with at least a 1 byte idle time in between each packet. If you design your transmitting device with a queue buffer instead of a large character buffer, then that works fine. For this example we are using Docklight which does idle between each packet it sends so it works perfectly. 
 
 ## Development board and Software: 
 Nucleo-G431RB\
