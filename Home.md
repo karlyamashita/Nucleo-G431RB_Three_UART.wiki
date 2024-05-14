@@ -231,7 +231,7 @@ void UART_DMA_SendMessage(UART_DMA_QueueStruct * msg)
 	}
 }
 ```
-But as soon as the message is finished sending it'll call **HAL_UART_TxCpltCallback**. We clear the txPending flag. From there it'll call **UART_DMA_SendMessage** again that way messages in the Tx queue are constantly being sent in interrupt mode until the queue is empty.
+But as soon as the message is finished sending the HAL driver will call **HAL_UART_TxCpltCallback**. We clear the txPending flag. From there we call **UART_DMA_SendMessage** again that way messages in the Tx queue are constantly being sent in interrupt mode until the queue is empty.
 ```
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
@@ -255,6 +255,6 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 
 
 ## Sample output from ST development board
-Here Docklight us sending **Hello World** to the VCP or UART2. You can see the order of how the code checks UART2 for a new packet and sends it through another UART. So from UART2 to UART1, then UART1 to UART3, and finally UART3 to UART2 which Docklight repeats **Hello World**.
+In the screenshot we can see Docklight sending **Hello World** to the VCP or UART2. You can see the order of how the code checks UART2 for a new packet and sends it through another UART. So from UART2 to UART1, then UART1 to UART3, and finally UART3 to UART2 which Docklight repeats **Hello World**.
 
 ![](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/323abebe-ab73-4e4a-8b09-46d5bf869af9)
