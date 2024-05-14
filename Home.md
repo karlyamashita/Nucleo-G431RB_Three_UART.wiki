@@ -193,7 +193,65 @@ void UART_DMA_CheckRxInterruptErrorFlag(UART_DMA_QueueStruct *msg)
 }
 ```
 
-# This Wiki document is still under construction...
+## Transmitting data
+Whenever we want to transmit a message we call **UART_DMA_NotifyUser**. We add the message to the queue and immediately call **UART_DMA_SendMessage**. 
+```
+void UART_DMA_NotifyUser(UART_DMA_QueueStruct *msg, char *str, uint32_t size, bool lineFeed)
+{
+	uint8_t strMsg[UART_DMA_DATA_SIZE] = {0};
+
+    strcpy((char*)strMsg, str);
+    
+    if(lineFeed == true)
+    {
+    	strcat((char*)strMsg, "\r\n");
+    	size += 2; // add 2 due to CR and LF
+    }
+
+    UART_DMA_TX_AddMessageToBuffer(msg, strMsg, size); // add message to queue
+
+    UART_DMA_SendMessage(msg); // Try to send message if !msg->tx.txPending
+}
+```
+
+If there is a message available in the queue then it'll set the flag **txPending **, then send the message using **HAL_UART_Transmit_DMA**. However, if there is a message pending then it'll abort trying to send the message in the queue and just exit.
+```
+void UART_DMA_SendMessage(UART_DMA_QueueStruct * msg)
+{
+	if(msg->tx.ptr.cnt_Handle)
+	{
+		if(!msg->tx.txPending) // If no message is being sent then send message in queue
+		{
+			if(HAL_UART_Transmit_DMA(msg->huart, msg->tx.queue[msg->tx.ptr.index_OUT].data, msg->tx.queue[msg->tx.ptr.index_OUT].size) == HAL_OK)
+			{
+				msg->tx.txPending = true;
+				RingBuff_Ptr_Output(&msg->tx.ptr, UART_DMA_QUEUE_SIZE);
+			}
+		}
+	}
+}
+```
+But as soon as the message is finished sending it'll call **HAL_UART_TxCpltCallback**. We clear the txPending flag. From there it'll call **UART_DMA_SendMessage** again that way messages in the Tx queue are constantly being sent in interrupt mode until the queue is empty.
+```
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+	if(huart == uart1.huart)
+	{
+		uart1.tx.txPending = false;
+		UART_DMA_SendMessage(&uart1);
+	}
+	else if(huart == uart2.huart)
+	{
+		uart2.tx.txPending = false;
+		UART_DMA_SendMessage(&uart2);
+	}
+	else if(huart == uart3.huart)
+	{
+		uart3.tx.txPending = false;
+		UART_DMA_SendMessage(&uart3);
+	}
+}
+```
 
 
 ## Sample output from ST development board
