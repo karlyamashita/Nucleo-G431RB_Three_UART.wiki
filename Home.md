@@ -121,7 +121,7 @@ Because we don't know what the length of a packet will be, two things can happen
 
 ***
 
-In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. Because it only takes a few handful of instructions to save the size, increment the pointer and enable the interrupt, which would be in the couple hundred nano seconds, if that. By the time the next byte is received which could be in the micro seconds, the HAL driver will not miss
+In the below code it shows how to check for which UART instance caused the interrupt. In either case, we can check the **Size** for the number of bytes received. Because it only takes a few handful of instructions to save the size, increment the pointer and enable the interrupt, which would be in the couple hundred nano seconds, if that. By the time the next byte is received which could be in the micro seconds, the HAL driver interrupt is enabled and will be ready for the next packet.
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
