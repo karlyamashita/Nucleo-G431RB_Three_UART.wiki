@@ -161,7 +161,7 @@ Let's assume we know we'll never get a packet greater than 8 bytes. (8 bytes for
 * If any other packets that are received are less than 8 bytes, then we'll get an IDLE callback. Half Complete callback never interrupts with less than 8 bytes received. The callback will pass the **Size** of bytes that is in the buffer that was received prior to getting an interrupt.
 * By doing this approach, you can ignore the Full Complete callback as that flag won't trigger.
 * Even though you passed 16 bytes as an argument to the DMA, if you declared your data buffer as 8 bytes, the DMA will only save 8 bytes or less to each queue.
-* By calling **HAL_UARTEx_ReceiveToIdle_DMA** again, we reset the DMA to start counting the incoming bytes at 1.
+* By calling **HAL_UARTEx_ReceiveToIdle_DMA** again, we reset the DMA to start counting the incoming bytes at index 0.
 * **Note:** To make it simple, if you know your maximum packet size is let's say 256 bytes, then set the HAL_UARTEx_ReceiveToIdle_DMA to receive 514 or (256 * 2) + 2 bytes. That way we only get IDLE callback. Half Complete callback won't be called because it's expecting 257 bytes.\
 ![DMA callback](https://github.com/karlyamashita/Nucleo-G431RB_Three_UART/assets/344712/f1a7d0a5-841c-4c42-a206-abec13f467c6)
 
