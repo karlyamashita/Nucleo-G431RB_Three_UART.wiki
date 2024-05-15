@@ -111,7 +111,7 @@ void UART_DMA_EnableRxInterrupt(UART_DMA_QueueStruct *msg)
 
 ## When receiving data
 Because we don't know what the length of a packet will be, two things can happen to get an interrupt. 
-* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE * 2** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for, x2. 
+* If the packet that is received is exactly half the length of the **UART_DMA_CHAR_SIZE * 2** define, we get a half callback interrupt. Remember we passed the **HAL_UARTEx_ReceiveToIdle_DMA** the size of the maximum size data length we are looking for, times 2. 
 * If the packet is less than **UART_DMA_CHAR_SIZE** we don't get the half complete callback, but instead we get an IDLE callback.
 * By doing either of these, we know for sure we have a complete packet in our queue.\
  > **However...**
@@ -220,7 +220,7 @@ void UART_DMA_NotifyUser(UART_DMA_QueueStruct *msg, char *str, uint32_t size, bo
 }
 ```
 
-If there is a message available in the queue then it'll set the flag **txPending **, then send the message using **HAL_UART_Transmit_DMA**. However, if there is a message pending then it'll abort trying to send the message in the queue and just exit.
+If there is a message available in the queue then it'll set the flag **txPending**, then send the message using **HAL_UART_Transmit_DMA**. However, if there is a message pending then it'll abort trying to send the message in the queue and just exit.
 ```
 void UART_DMA_SendMessage(UART_DMA_QueueStruct * msg)
 {
