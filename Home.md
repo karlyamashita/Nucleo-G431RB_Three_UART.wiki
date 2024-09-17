@@ -24,7 +24,7 @@ You need to add DMA channel for Rx and Tx. Leave all else as default.\
 
 
 ## The UART Data Structure
-In UART_DMA_Handler.h is the UART data struture(s).
+In UART_DMA_Handler.h is the UART data structure(s).
 
 ``` C
 #define UART_DMA_CHAR_SIZE 128 // we can receive up to 128 bytes for each queue. This value can be adjusted for your application.
